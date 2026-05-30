@@ -2,13 +2,17 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native';
 import { Link } from 'expo-router';
 import { globalStyles } from '../src/styles/global';
+import { useRouter } from 'expo-router';
 import { signupAPI } from '../src/utils/handle-api';
+import { useAuthStore } from '../src/store/useAuthStore';
 
 export default function SignupScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
 
   const handleSignup = async () => {
     if (!name || !email || !password) {
@@ -18,9 +22,9 @@ export default function SignupScreen() {
 
     setLoading(true);
     try {
-      const response = await signupAPI({ name, email, password });
-      console.log('Signup OK:', response);
-      Alert.alert('Sucesso', 'Conta criada!');
+      const { token, user } = await signupAPI({ name, email, password });
+      setAuth(token, user);
+      router.replace('/(tabs)');
     } catch (error: any) {
       Alert.alert('Erro', error.message || 'Erro ao cadastrar');
     } finally {

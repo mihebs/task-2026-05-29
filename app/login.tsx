@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Link } from 'expo-router';
 import { globalStyles } from '../src/styles/global';
+import { useRouter } from 'expo-router';
 import { loginAPI } from '../src/utils/handle-api';
+import { useAuthStore } from '../src/store/useAuthStore';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -17,9 +21,9 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      const response = await loginAPI({ email, password });
-      console.log('Login OK:', response);
-      Alert.alert('Sucesso', 'Login realizado!');
+      const { token, user } = await loginAPI({ email, password });
+      setAuth(token, user);
+      router.replace('/(tabs)');
     } catch (error: any) {
       Alert.alert('Erro', error.message || 'Falha ao entrar');
     } finally {
