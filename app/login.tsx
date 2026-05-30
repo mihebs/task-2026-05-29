@@ -1,15 +1,30 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Link } from 'expo-router';
 import { globalStyles } from '../src/styles/global';
+import { loginAPI } from '../src/utils/handle-api';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
-    // Lógica de login será implementada futuramente
-    console.log('Login attempt:', { email, password });
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Erro', 'Preencha todos os campos');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await loginAPI({ email, password });
+      console.log('Login OK:', response);
+      Alert.alert('Sucesso', 'Login realizado!');
+    } catch (error: any) {
+      Alert.alert('Erro', error.message || 'Falha ao entrar');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,8 +48,12 @@ export default function LoginScreen() {
         secureTextEntry
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Entrar</Text>
+      <TouchableOpacity 
+        style={[styles.button, loading && { opacity: 0.7 }]} 
+        onPress={handleLogin}
+        disabled={loading}
+      >
+        <Text style={styles.buttonText}>{loading ? 'Carregando...' : 'Entrar'}</Text>
       </TouchableOpacity>
 
       <View style={styles.footer}>

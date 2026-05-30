@@ -1,16 +1,31 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native';
 import { Link } from 'expo-router';
 import { globalStyles } from '../src/styles/global';
+import { signupAPI } from '../src/utils/handle-api';
 
 export default function SignupScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSignup = () => {
-    // Lógica de cadastro será implementada futuramente
-    console.log('Signup attempt:', { name, email, password });
+  const handleSignup = async () => {
+    if (!name || !email || !password) {
+      Alert.alert('Erro', 'Preencha todos os campos');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await signupAPI({ name, email, password });
+      console.log('Signup OK:', response);
+      Alert.alert('Sucesso', 'Conta criada!');
+    } catch (error: any) {
+      Alert.alert('Erro', error.message || 'Erro ao cadastrar');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,8 +57,12 @@ export default function SignupScreen() {
           secureTextEntry
         />
 
-        <TouchableOpacity style={styles.button} onPress={handleSignup}>
-          <Text style={styles.buttonText}>Criar Conta</Text>
+        <TouchableOpacity 
+          style={[styles.button, loading && { opacity: 0.7 }]} 
+          onPress={handleSignup}
+          disabled={loading}
+        >
+          <Text style={styles.buttonText}>{loading ? 'Enviando...' : 'Criar Conta'}</Text>
         </TouchableOpacity>
 
         <View style={styles.footer}>
