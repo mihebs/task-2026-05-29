@@ -27,7 +27,7 @@ export default function RootLayout() {
 
     if (!token && inAuthGroup) {
       router.replace('/login');
-    } else if (token && (segments[0] === 'login' || segments[0] === 'signup' || segments[0] === undefined)) {
+    } else if (token && (segments[0] === 'login' || segments[0] === 'signup')) {
       router.replace('/(tabs)');
     }
   }, [token, segments, isHydrated]);
